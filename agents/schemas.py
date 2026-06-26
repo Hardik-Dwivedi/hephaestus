@@ -2,7 +2,6 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Any
 from enum import Enum
 
-from ..memory.schemas import ActionMemorySchema
 
 class AgentConfig(BaseModel):
     role: str
@@ -40,3 +39,4 @@ class TaskLog(BaseModel):
     parent_task_id: Optional[str] = None
     objective: str
     status: TaskStatus
+    summary: str
