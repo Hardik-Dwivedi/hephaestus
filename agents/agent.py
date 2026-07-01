@@ -1,26 +1,21 @@
-from ..models.schema import ResponseSchema
-from .schemas import TaskProposal, Task, AgentConfig
-from ..models.model import BaseModelProvider
-from ..models.model_factory import ModelFactory
-from ..orchestrator.message_queue import TaskQueue 
-from .proposal_publisher import ProposalPublisher
+from models.response_schema import ResponseSchema
+from models.model import BaseModelProvider
+from orchestrator.message_queue import TaskQueue 
+from agents.proposal_publisher import ProposalPublisher
+from tools.schema import ToolDescription
+from workspace.task import Task, TaskProposal
 
 class Agent:
-    def __init__(self, id: str, role: str, model: BaseModelProvider , tools, publisher: ProposalPublisher):
+    def __init__(self, id: str, role: str, model: BaseModelProvider , tool_descriptions: dict[str, ToolDescription], publisher: ProposalPublisher):
         self._id = id
         self._role = role
         self._model = model
-        self._tools_list = tools
+        self._tool_descriptions: dict[str, ToolDescription] = tool_descriptions
         self._publisher = publisher
 
         self._running = False
         self._task_queue = TaskQueue()
 
-    @classmethod
-    def build_from_config(id: str, config: AgentConfig, factory: ModelFactory):
-        model = factory.create(config.provider, config.model)
-        return Agent(id = id, role = config.role, model = model, tools = config.tools)
-    
     async def add_task(self, task: Task):
         await self._task_queue.push(task)
 

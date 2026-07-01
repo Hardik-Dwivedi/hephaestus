@@ -1,11 +1,11 @@
-from ..models.schema import ResponseSchema
-from ..models.model_factory import ModelFactory
-from ..models.model import BaseModelProvider
+from models.response_schema import ResponseSchema
+from models.factory import ModelFactory
+from models.model import BaseModelProvider
 
-class LanguageInterpreter(BaseModelProvider):
+class LanguageInterpreter():
 
-    def __init__(self,provider: str, model_name: str, factory: ModelFactory):
-        self.model: BaseModelProvider = factory.create(provider, model_name= model_name)
+    def __init__(self,provider: str, model_name: str ):
+        self.model: BaseModelProvider = ModelFactory.build({"provider": "OpenAI", "model": "gpt-5o"})
 
     async def interpret(self, command: str, response_schema: type[ResponseSchema]) -> ResponseSchema:
 

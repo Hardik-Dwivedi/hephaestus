@@ -1,5 +1,5 @@
-from .model import BaseModelProvider
-from .schema import ModelConfig
+from models.model import BaseModelProvider
+from models.schema import ModelConfig
 
 class ModelFactory:
 

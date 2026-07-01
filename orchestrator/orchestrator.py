@@ -1,15 +1,12 @@
+from __future__ import annotations 
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from workspace.workspace import Workspace
-
-from ..workspace.task import  TaskLog, TaskProposal,  Task
-
-from ..agents.agent import Agent
-from ..models.schema import ResponseSchema
-from ..memory.action import Action
-from .interpreter import LanguageInterpreter
-from .proposal_queue import ProposalQueue
+from workspace.task import  TaskLog, TaskProposal,  Task
+from agents.agent import Agent
+from memory.action import Action
+from orchestrator.interpreter import LanguageInterpreter
+from orchestrator.message_queue import ProposalQueue
 
 class Orchestrator:
 
@@ -29,7 +26,7 @@ class Orchestrator:
 
     async def init_action(self, command):
         current_datetime = datetime.now()
-        init_response: ResponseSchema = await self._interpreter.interpret(command)
+        init_response = await self._interpreter.interpret(command)
         
         action_id: UUID = uuid4()
         root_task = Task(

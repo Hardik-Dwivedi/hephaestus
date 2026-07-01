@@ -2,16 +2,21 @@ from typing import  Annotated
 from datetime import datetime
 from uuid  import UUID
 
-from ..agents.task import TaskLog
+from memory.schema import ActionSchema
+from workspace.task import TaskLog
 
 class Action():
 
-    def __init__(self, id: UUID,start_datetime: datetime, root_task_log: TaskLog, summary: str):
+    def __init__(self, id: UUID,start_datetime: datetime,summary: str = "", task_logs: dict[str, TaskLog] = {},  end_datetime: datetime = None):
         self.id: UUID = id
         self.start_timestamp: Annotated[datetime,  "Datetime of command initialization"] = start_datetime
-        self.end_timestamp: Annotated[datetime, "Datetime of command completion"] | None = None
-        self.task_logs: dict[str, TaskLog] = {root_task.id: root_task_log}
-        self.summary: str = ""
+        self.end_timestamp: Annotated[datetime, "Datetime of command completion"] | None = end_datetime
+        self.task_logs: dict[str, TaskLog] = task_logs
+        self.summary: str = summary
+    
+    @classmethod
+    def build_from_log(cls, log: ActionSchema):
+        return Action(id = id, start_datetime= log.start_datetime, end_datetime= log.end_datetime, task_logs= log.task_logs, sumarry = log.summary)
 
     def addTask(self, task_log: TaskLog):
         if task_log.action_id == self.id:

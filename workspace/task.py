@@ -1,7 +1,9 @@
 from enum import Enum
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from datetime import datetime
+from typing import Any, Optional
 
-from ..agents.schemas import AgentClass
+from agents.schemas import AgentClass
 
 class TaskCategory(str, Enum):
     PLANNING = "planning"
@@ -98,7 +100,7 @@ class TaskProposal(BaseModel):
     """
 
     action_id: str = "ROOT"
-    parent_task_id: Optional[str] = None
+    parent_task_id: str | None = None
     agent_id: str
 
     objective: str

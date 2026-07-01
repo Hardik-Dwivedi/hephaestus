@@ -1,6 +1,6 @@
 import asyncio
+from workspace.task import Task, TaskProposal
 from typing import Generic, TypeVar
-from ..workspace.task import TaskProposal
 
 T = TypeVar("T")
 

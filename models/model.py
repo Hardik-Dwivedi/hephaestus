@@ -1,4 +1,4 @@
-from .schema import ResponseSchema
+from models.response_schema import ResponseSchema
 from abc import ABC, abstractmethod
 
 class BaseModelProvider(ABC):

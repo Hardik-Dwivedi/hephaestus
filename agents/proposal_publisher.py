@@ -1,5 +1,5 @@
-from ..workspace.task import TaskProposal
-from ..orchestrator.message_queue import ProposalQueue
+from workspace.task import TaskProposal
+from orchestrator.message_queue import ProposalQueue
 
 
 class ProposalPublisher:
