@@ -1,4 +1,5 @@
 from .model import BaseModelProvider
+from .schema import ModelConfig
 
 class ModelFactory:
 
@@ -9,7 +10,7 @@ class ModelFactory:
         cls._registry[name] = provider_cls
 
     @classmethod
-    def create(cls, provider: str, model_name: str) -> BaseModelProvider:
-       pass 
+    def build(cls, config: ModelConfig) -> BaseModelProvider:
+        pass 
 
     

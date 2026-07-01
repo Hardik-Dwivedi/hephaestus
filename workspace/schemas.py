@@ -3,6 +3,7 @@ from typing import List, Any, Tuple
 
 from ..agents.schemas import AgentConfig
 from ..memory.schemas import ActionMemorySchema
+from ..agents.task import TaskDefinition, TaskType
 
 class AgentGraphConfig(BaseModel):
     nodes: List[str]
@@ -15,3 +16,4 @@ class WorkspaceConfig(BaseModel):
     agent_graph: AgentGraphConfig
     tools: List[str]
     memory: List[ActionMemorySchema]
+    task_definitions: dict[TaskType, TaskDefinition]

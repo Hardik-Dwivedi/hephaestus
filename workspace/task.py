@@ -1,0 +1,142 @@
+from enum import Enum
+from pydantic import BaseModel
+
+from ..agents.schemas import AgentClass
+
+class TaskCategory(str, Enum):
+    PLANNING = "planning"
+    ANALYSIS = "analysis"
+    CODING = "coding"
+    VERIFICATION = "verification"
+    WORKSPACE = "workspace"
+    USER = "user"
+
+class TaskType(str, Enum):
+    PLAN = "plan"
+    DECOMPOSE = "decompose"
+    REPLAN = "replan"
+
+    ANALYZE_CODE = "analyze_code"
+    SEARCH_CODEBASE = "search_codebase"
+    READ_FILE = "read_file"
+    READ_DIRECTORY = "read_directory"
+    RESEARCH = "research"
+
+    WRITE_CODE = "write_code"
+    MODIFY_CODE = "modify_code"
+    GENERATE_TESTS = "generate_tests"
+    REFACTOR = "refactor"
+
+    REVIEW = "review"
+    RUN_TESTS = "run_tests"
+    STATIC_ANALYSIS = "static_analysis"
+
+    WRITE_TO_FILE = "write_to_file"
+    DELETE_FILE = "delete_file"
+    CREATE_FILE = "create_file"
+    COMMIT = "commit"
+    PUSH = "push"
+    RUN_COMMAND = "run_command"
+
+    REQUEST_PERMISSION = "request_permission"
+    REQUEST_INFORMATION = "request_information"
+    REQUEST_CONFIRMATION = "request_confirmation"
+
+
+class TaskPolicy(BaseModel):
+    requires_review: bool = False
+    requires_permission: bool = False
+    auto_execute: bool = True
+    max_retries: int = 3
+
+class TaskDefinition(BaseModel):
+
+    category: TaskCategory
+    agent_class: AgentClass
+    policy: TaskPolicy
+
+class TaskCatalog:
+
+    def __init__(
+        self,
+        definitions: dict[TaskType, TaskDefinition]
+    ):
+        self._definitions = definitions
+    
+    def definition(self, task_type: TaskType) -> TaskDefinition:
+        return self._definitions[task_type]
+
+class TaskStatus(str, Enum):
+    PENDING = "pending"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+class TaskLog(BaseModel):
+    """
+    Immutable record of a task state transition.
+    """
+
+    id: str
+
+    task_id: str
+    action_id: str
+
+    agent_id: str
+
+    status: TaskStatus
+
+    summary: str = ""
+
+    timestamp: datetime 
+
+class TaskProposal(BaseModel):
+    """
+    Produced by an agent. It represents work that the orchestrator
+    may choose to schedule.
+    """
+
+    action_id: str = "ROOT"
+    parent_task_id: Optional[str] = None
+    agent_id: str
+
+    objective: str
+    task_type: TaskType
+
+    context: dict[str, Any] = Field(default_factory=dict)
+    memory: dict[str, Any] = Field(default_factory=dict)
+
+class Task(BaseModel):
+    """
+    Managed by the orchestrator.
+    """
+
+    id: str
+
+    action_id: str
+    parent_task_id: Optional[str] = None
+
+    agent_id: str
+
+    objective: str
+    task_type: TaskType
+
+    context: dict[str, Any] = Field(default_factory=dict)
+    memory: dict[str, Any] = Field(default_factory=dict)
+
+    status: TaskStatus
+    log_count: int  = 0
+
+    def generateLog(self, current_datetime):
+        
+        log = TaskLog(
+                id = f"{self.id}.log.{self.log_count}",
+                action_id= self.action_id,
+                task_id= self.id,
+                agent_id= self.agent_id,
+                status= self.status,
+                timestamp= current_datetime
+                )
+        self.log_count += 1
+        return log

@@ -1,39 +1,45 @@
 from typing import List
-import json
 
-from .agent_graph import AgentGraph
 from ..agents.agent import Agent
 from ..memory.memory import Memory
 from .schemas import WorkspaceConfig
+from .task import TaskCatalog
+from ..orchestrator.orchestrator import Orchestrator
+from ..orchestrator.interpreter import LanguageInterpreter
+from ..agents.agent_factory import AgentFactory
 
 class Workspace:
-    def __init__(self,name: str, repositories: List[str], agents: List[Agent], agent_graph: List[AgentGraph], tools, state, memory: Memory):
-
+    def __init__(self,name: str, repositories: List[str], agents: dict[str, Agent],tools, memory: Memory, task_catalog: TaskCatalog, orchestrator: Orchestrator):
         self.name = name
         self.repositories = repositories
         self.agents = agents
-        self.agent_graph = agent_graph
         self.tools = tools
-        self.state = state
         self.memory = memory
+        self.task_catalog = task_catalog
+        self._orchestrator = orchestrator
 
-    @staticmethod
-    def build_from_config(config_str: str):
+    @classmethod
+    def build_from_config(cls, config_dict: dict):
 
-        config = WorkspaceConfig.model_validate_json(config_str)
+        config = WorkspaceConfig.model_validate(config_dict)
+        catalog = TaskCatalog(definitions= config.task_definitions)
+        mem = Memory.build_from_logs(config.memory)
 
-        agents = []
-        for agent_conf in config.agents: 
-            agent = Agent.builf_from_config(id= f"{config.name}.agents.{agent_conf.role}",config = agent_conf)
-            agents.append(agent)
+        interpreter = LanguageInterpreter()
+        orc = Orchestrator(language_interpreter= interpreter)
 
-        agent_graph = AgentGraph(config.agent_graph)
+        agents = AgentFactory.build_all(workspace_name= config.name, configs=config.agents, proposal_queue= orc.proposal_queue)
 
-        return Workspace(
+        workspace = Workspace(
             name = config.name,
             repositories=config.repositories,
             agents=agents,
-            agent_graph= AgentGraph,
+            task_catalog= catalog,
             tools=config.tools,
-            memory= config.memory
+            memory= mem,
+            orchestrator= orc
         )
+        
+        orc.bind_workspace(workspace)
+
+        return workspace
