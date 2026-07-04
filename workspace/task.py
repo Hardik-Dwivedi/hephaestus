@@ -1,3 +1,4 @@
+from argparse import Action
 from enum import Enum
 from pydantic import BaseModel, Field
 from datetime import datetime
@@ -17,6 +18,7 @@ class TaskType(str, Enum):
     PLAN = "plan"
     DECOMPOSE = "decompose"
     REPLAN = "replan"
+    CONCLUDE = "conclude"
 
     ANALYZE_CODE = "analyze_code"
     SEARCH_CODEBASE = "search_codebase"
@@ -52,9 +54,9 @@ class TaskPolicy(BaseModel):
     max_retries: int = 3
 
 class TaskDefinition(BaseModel):
-
     category: TaskCategory
-    agent_class: AgentClass
+    description: str
+    agent_role: str
     policy: TaskPolicy
 
 class TaskCatalog:
@@ -64,9 +66,40 @@ class TaskCatalog:
         definitions: dict[TaskType, TaskDefinition]
     ):
         self._definitions = definitions
-    
+        self._descriptions = self._build_catalog_description() 
+
     def definition(self, task_type: TaskType) -> TaskDefinition:
         return self._definitions[task_type]
+
+    def _build_catalog_description(self) -> str:
+
+        sections = []
+
+        for category in TaskCategory:
+
+            category_tasks = [
+                (task_type, definition)
+                for task_type, definition in self._definitions.items()
+                if definition.category == category
+            ]
+
+            if not category_tasks:
+                continue
+
+            lines = [
+                f"{category.value.upper()} TASKS",
+                "-" * (len(category.value) + 6)
+            ]
+
+            for task_type, definition in category_tasks:
+                lines.append(
+                    f"- {task_type.value}: {definition.description}"
+                )
+
+            sections.append("\n".join(lines))
+
+        return "\n\n".join(sections) 
+
 
 class TaskStatus(str, Enum):
     PENDING = "pending"
@@ -101,13 +134,13 @@ class TaskProposal(BaseModel):
 
     action_id: str = "ROOT"
     parent_task_id: str | None = None
-    agent_id: str
+    proposer_agent_id: str
 
     objective: str
     task_type: TaskType
 
     context: dict[str, Any] = Field(default_factory=dict)
-    memory: dict[str, Any] = Field(default_factory=dict)
+    memory: list[str] = Field(default_factory= list)
 
 class Task(BaseModel):
     """
@@ -125,12 +158,13 @@ class Task(BaseModel):
     task_type: TaskType
 
     context: dict[str, Any] = Field(default_factory=dict)
-    memory: dict[str, Any] = Field(default_factory=dict)
+    memory: list[str] = Field(default_factory=list)
 
     status: TaskStatus
     log_count: int  = 0
 
-    def generateLog(self, current_datetime):
+        
+    def generateLog(self):
         
         log = TaskLog(
                 id = f"{self.id}.log.{self.log_count}",
@@ -138,7 +172,7 @@ class Task(BaseModel):
                 task_id= self.id,
                 agent_id= self.agent_id,
                 status= self.status,
-                timestamp= current_datetime
+                timestamp= datetime.now() 
                 )
         self.log_count += 1
         return log

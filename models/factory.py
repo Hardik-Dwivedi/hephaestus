@@ -1,4 +1,5 @@
-from models.model import BaseModelProvider
+from models.base import BaseModelProvider
+from models.models import MockModel
 from models.schema import ModelConfig
 
 class ModelFactory:
@@ -11,6 +12,8 @@ class ModelFactory:
 
     @classmethod
     def build(cls, config: ModelConfig) -> BaseModelProvider:
-        pass 
+        if config.provider == 'mock':
+            if config.model == 'mock-model':
+                return MockModel()
 
     

@@ -9,6 +9,7 @@ from orchestrator.orchestrator import Orchestrator
 from orchestrator.interpreter import LanguageInterpreter
 from agents.agent_factory import AgentFactory
 from tools.factory import ToolFactory
+from models.schema import ModelConfig
 
 class Workspace:
     def __init__(self,name: str, repositories: List[str], agents: dict[str, Agent],tools: dict[str, BaseTool], memory: Memory, task_catalog: TaskCatalog, orchestrator: Orchestrator):
@@ -28,10 +29,20 @@ class Workspace:
         mem = Memory.build_from_logs(config.memory)
         tools = ToolFactory.build_all(tool_names= config.tools)
         
-        interpreter = LanguageInterpreter("OpenAI", "gpt-5") #Makeshift implementation
+        interpreter = LanguageInterpreter(
+            ModelConfig(provider="mock", model="mock-model"),
+            catalog._descriptions,
+        )
         orc = Orchestrator(language_interpreter= interpreter)
         
-        agents = AgentFactory.build_all(workspace_name= config.name, available_tools= list(tools.keys()), configs=config.agents, proposal_queue= orc.proposal_queue)
+        agents = AgentFactory.build_all(
+            workspace_name=config.name,
+            available_tools=list(tools.keys()),
+            configs=config.agents,
+            proposal_queue=orc.proposal_queue,
+            memory=mem,
+            task_catalog_description=catalog._descriptions,
+        )
 
         workspace = Workspace(
             name = config.name,

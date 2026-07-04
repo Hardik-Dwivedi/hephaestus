@@ -19,3 +19,5 @@ class AgentConfig(BaseModel):
     role: str
     model: ModelConfig
     tools: list[str]
+
+

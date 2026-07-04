@@ -1,25 +1,46 @@
-from typing import  Annotated 
+from typing import Annotated
 from datetime import datetime
-from uuid  import UUID
+from uuid import UUID
 
 from memory.schema import ActionSchema
 from workspace.task import TaskLog
 
+
 class Action():
 
-    def __init__(self, id: UUID,start_datetime: datetime,summary: str = "", task_logs: dict[str, TaskLog] = {},  end_datetime: datetime = None):
+    def __init__(
+        self,
+        id: UUID,
+        start_datetime: datetime,
+        summary: str = "",
+        task_logs: dict[str, TaskLog] | None = None,
+        end_datetime: datetime | None = None,
+    ):
         self.id: UUID = id
-        self.start_timestamp: Annotated[datetime,  "Datetime of command initialization"] = start_datetime
+        self.start_timestamp: Annotated[datetime, "Datetime of command initialization"] = start_datetime
         self.end_timestamp: Annotated[datetime, "Datetime of command completion"] | None = end_datetime
-        self.task_logs: dict[str, TaskLog] = task_logs
+        self.task_logs: dict[str, TaskLog] = task_logs or {}
         self.summary: str = summary
-    
+
     @classmethod
     def build_from_log(cls, log: ActionSchema):
-        return Action(id = id, start_datetime= log.start_datetime, end_datetime= log.end_datetime, task_logs= log.task_logs, sumarry = log.summary)
+        return cls(
+            id=UUID(log.id),
+            start_datetime=log.start_time,
+            end_datetime=log.end_time,
+            task_logs=log.task_logs,
+            summary=log.summary,
+        )
 
-    def addTask(self, task_log: TaskLog):
-        if task_log.action_id == self.id:
-            self.task_logs[task_log.id] = task_log
+    def append_log(self, task_log: TaskLog):
+        if task_log.action_id != str(self.id):
+            raise KeyError("Task does not belong to the action.")
 
-        raise KeyError("Task does not belong to the action.")
+        self.task_logs[task_log.id] = task_log
+
+    def complete(self):
+        self.end_timestamp = datetime.now()
+
+    def num_tasks(self) -> int:
+        return len(self.task_logs)
+
