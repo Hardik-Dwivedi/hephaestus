@@ -1,10 +1,12 @@
 from pydantic import BaseModel, Field
 from typing import Any
 
-from workspace.task import TaskType
+from tasks.task import TaskType
+from tools.schema import ToolProposalFromModel
 
 class ResponseSchema(BaseModel):
     objective: str
     task_type: TaskType 
-    context: dict[str, Any] = Field(default_factory= dict)
+    tool: ToolProposalFromModel | None = None
+    context: str
     summary: str

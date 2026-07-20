@@ -1,6 +1,6 @@
 import pytest
 
-from workspace.workspace import Workspace
+from workspace import Workspace
 
 
 @pytest.fixture
@@ -14,7 +14,6 @@ def workspace_config():
             "list_directory",
             "ask_user",
         ],
-        "memory": {},
         "task_definitions": {},
         "agents": [
             {

@@ -1,8 +1,8 @@
 import asyncio
 
-from workspace.workspace import Workspace
-from models.response_schema import ResponseSchema
-from workspace.task import TaskType
+from src.workspace.workspace import Workspace
+from src.models.response_schema import ResponseSchema
+from src.workspace.task import TaskType
 
 
 def build_workspace_config():

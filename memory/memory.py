@@ -2,21 +2,20 @@ from datetime import datetime
 
 from memory.action import Action
 from memory.schema import ActionSchema
-from workspace.task import Task, TaskStatus
+from tasks.task import Task, TaskStatus
 
 
 class Memory:
-    def __init__(self, action_logs):
+    def __init__(self, action_logs = dict()):
 
         self.action_logs: dict[str, Action] = action_logs
 
-    @classmethod
-    def build_from_logs(cls, logs: dict[str, ActionSchema]):
+    def restore(self, logs: dict[str, ActionSchema]):
         action_logs = {}
         for action_id in logs:
             action_logs[action_id] = Action.build_from_log(logs[action_id])
 
-        return Memory(action_logs)
+        self.action_logs = action_logs
 
     def add_action(self, action: Action):
         action_id = str(action.id)
@@ -69,3 +68,6 @@ class Memory:
 
         action.summary = summary
         action.complete()
+
+    def generate_log(self):
+        return {action_id: log.generate_log().model_dump() for action_id, log in self.action_logs.items()}

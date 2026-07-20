@@ -1,14 +1,16 @@
 from pydantic import BaseModel
 from typing import List, Any, Tuple
 
-from agents.schemas import AgentConfig
-from memory.schema import ActionSchema
-from workspace.task import TaskDefinition, TaskType
+from nodes.agents.schema import AgentConfig
+from tasks.definition import TaskType, TaskPolicy
+from models.schema import ModelConfig, GeminiConfig
+from tasks.schema import TaskConfig
 
 class WorkspaceConfig(BaseModel):
     name: str
+    root_dir: str
     repositories: List[str] = []
+    interpreter: ModelConfig | GeminiConfig
     agents: List[AgentConfig]
     tools: List[str]
-    memory: dict[str, ActionSchema]
-    task_definitions: dict[TaskType, TaskDefinition]
+    tasks: list[TaskConfig]

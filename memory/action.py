@@ -3,7 +3,7 @@ from datetime import datetime
 from uuid import UUID
 
 from memory.schema import ActionSchema
-from workspace.task import TaskLog
+from tasks.task import TaskLog
 
 
 class Action():
@@ -44,3 +44,11 @@ class Action():
     def num_tasks(self) -> int:
         return len(self.task_logs)
 
+    def generate_log(self):
+        return ActionSchema(
+            id=self.id,
+            start_time = self.start_timestamp,
+            end_time= self.end_timestamp,
+            task_logs= self.task_logs,
+            summary= self.summary
+        )

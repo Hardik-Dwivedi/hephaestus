@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from datetime import datetime
-from workspace.task import TaskLog
+from tasks.task import TaskLog
 
 class ActionSchema(BaseModel):
     id: str

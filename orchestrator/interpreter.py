@@ -8,7 +8,7 @@ from models.schema import ModelConfig
 
 class LanguageInterpreter():
 
-    def __init__(self, model_config: ModelConfig | str, task_catalog_description: str):
+    def __init__(self, model_config: type[ModelConfig], task_catalog_description: str):
         config = model_config
         if isinstance(model_config, str):
             config = ModelConfig(provider="mock", model="mock-model")
@@ -68,7 +68,7 @@ class LanguageInterpreter():
       If no additional information exists, return an empty object.
 
     • task_type
-      Select the single most appropriate task type from the list below.
+      Select the single most appropriate task type for PLANNING
 
     • summary
       A brief summary describing your interpretation of the user's
